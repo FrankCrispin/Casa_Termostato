@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa de Ana y Luis · cuaderno de casa</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="kicker">un cuaderno de casa</p>
+    <h1>Casa de Ana y Luis</h1>
+  </div>
+  <div class="reloj">Día <b id="dia">1</b> · <b id="hora">--:--</b></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="panel" class="activa">Hoy en casa</button>
+  <button role="tab" data-tab="3d">La casa por dentro</button>
+</nav>
+
+<div id="tab-panel">
+<main>
+  <section class="card plano">
+    <h2>El plano</h2>
+    <p class="nota">Toca una habitación para ver cómo está.</p>
+    <div class="cielo" id="cielo">
+      <span id="astro">☀</span>
+      <div>Afuera hace <b id="tExt">--</b> °C · <span id="irr">0</span> W/m² de sol</div>
+    </div>
+    <svg id="svg" viewBox="0 0 560 470" role="img" aria-label="Plano de la casa"></svg>
+    <div class="personas" id="personas"></div>
+    <p class="hint">Las ventanas son azules y las puertas marrones. Un clic las abre o las cierra.</p>
+  </section>
+
+  <section class="card panel">
+    <h2 id="hNombre">Sala</h2>
+    <p class="nota" id="hFrase">En silencio, sin cambios.</p>
+    <div class="grande"><span id="hT">--</span><small>°</small></div>
+    <div class="chips"><span id="hBanda" class="chip"></span><span id="hHvac" class="chip"></span></div>
+    <p class="sub">A punto está en <b id="hSp">--</b> °C &nbsp;·&nbsp; aire <b id="hCo2">--</b> ppm</p>
+    <div class="botones">
+      <button id="menos" aria-label="Bajar temperatura">−</button>
+      <button id="mas" aria-label="Subir temperatura">+</button>
+    </div>
+    <div class="acciones">
+      <button id="bVent" class="tog">Ventana cerrada</button>
+      <button id="bAp" class="tog" hidden></button>
+    </div>
+    <canvas id="grafica" width="520" height="190"></canvas>
+    <div class="leyenda"><i class="l1"></i>Dentro <i class="l2"></i>A punto <i class="l3"></i>Afuera</div>
+  </section>
+
+  <section class="card">
+    <h2>Cómo llevamos la casa</h2>
+    <p class="nota">Puedes dejar que decida ella, ayudarla o pararla.</p>
+    <div class="modos" id="modos">
+      <button data-modo="auto">Automático</button><button data-modo="manual">A mano</button><button data-modo="apagado">Apagado</button>
+    </div>
+    <label class="sw"><input type="checkbox" id="rutina"> Seguir los horarios de Ana y Luis</label>
+    <label class="sw"><input type="checkbox" id="virtual"> Corregirla cuando se equivoca</label>
+    <label class="rg">Velocidad del reloj <output id="velOut">20 min/s</output>
+      <input type="range" id="vel" min="0" max="240" step="10" value="20"></label>
+    <h2 class="mt">El tiempo afuera</h2>
+    <label class="rg">Frío o calor <output id="offOut">normal</output>
+      <input type="range" id="off" min="-12" max="12" step="1" value="0"></label>
+    <label class="rg">Nubes <output id="nubOut">20 %</output>
+      <input type="range" id="nub" min="0" max="100" step="5" value="20"></label>
+  </section>
+
+  <section class="card">
+    <h2>Lo que gasta</h2>
+    <div class="kpis">
+      <div><b id="kwh">0</b><span>kWh</span></div>
+      <div><b id="costo">0</b><span>soles</span></div>
+      <div><b id="pot">0</b><span>W ahora</span></div>
+      <div><b id="entr">0</b><span>hábitos aprendidos %</span></div>
+    </div>
+    <h2 class="mt">Lo que le gusta a <span id="aNombre"></span></h2>
+    <p class="nota">Sus horas, su temperatura y cuándo suele estar ocupada.</p>
+    <div class="barras" id="barras"></div>
+    <p class="hint">Cada barra es una hora. Lo alto marca la temperatura que prefiere y el punto, cuándo hay alguien.</p>
+  </section>
+
+  <section class="card ancho">
+    <h2>Lo que pasó</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+</main>
+</div>
+
+<div id="tab-3d" hidden>
+  <div class="visor">
+    <div id="v3d"></div>
+    <div class="hud hud-izq">
+      <p class="hud-kicker">Estás viendo</p>
+      <h3 id="d-nombre">Sala</h3>
+      <p class="d-frase" id="d-frase">En silencio, sin cambios.</p>
+      <div class="d-temp"><b id="d-T">--</b>° <span id="d-chip" class="chip"></span></div>
+      <div class="d-sub">A punto <b id="d-sp">--</b> °C · aire <b id="d-co2">--</b> ppm</div>
+      <div class="d-bot">
+        <button id="d-menos" aria-label="Bajar">−</button><button id="d-mas" aria-label="Subir">+</button>
+        <button id="d-vent" class="tog">Ventana cerrada</button><button id="d-ap" class="tog" hidden></button>
+      </div>
+    </div>
+    <div class="hud hud-der">
+      <button id="d-techo" class="tog">Ver techo</button>
+      <button id="d-calor" class="tog on">Calor visible</button>
+      <div class="d-cam"><button data-cam="iso">Desde fuera</button><button data-cam="top">Desde arriba</button><button data-cam="int">Dentro</button></div>
+      <label>Reloj <output id="d-velOut">20 min/s</output><input type="range" id="d-vel" min="0" max="240" step="10" value="20"></label>
+      <label>Afuera <output id="d-offOut">normal</output><input type="range" id="d-off" min="-12" max="12" step="1" value="0"></label>
+    </div>
+    <div class="hud hud-abajo"><span id="d-astro">☀</span> <b id="d-hora">--:--</b> · día <span id="d-dia">1</span> · <b id="d-ext">--</b> °C afuera · <span id="d-pot">0</span> W</div>
+    <div id="d-tip" class="tip" hidden></div>
+    <p class="d-ayuda">Arrastra para girar · rueda para acercar · clic en ventanas, puertas y habitaciones</p>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"/static/three.module.min.js"}}</script>
+<script>
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const LAYOUT = {
+  sala:{x:30,y:30,w:300,h:220}, cocina:{x:330,y:30,w:200,h:220},
+  dormitorio:{x:30,y:250,w:300,h:190}, bano:{x:330,y:250,w:200,h:190}
+};
+const PUERTAS = { 'sala-cocina':[330,140,'v'], 'sala-dormitorio':[180,250,'h'], 'cocina-bano':[430,250,'h'], 'dormitorio-bano':[330,345,'v'] };
+const VENT = { sala:[70,30,'h'], cocina:[430,30,'h'], dormitorio:[30,345,'v'], bano:[530,345,'v'] };
+const COL = {Ana:'#e0559a', Luis:'#3a7bd5'};
+const BANDAS = {
+  confort:['sin novedad', 'b-ahorro'], 'anticipación':['adelantándose', 'b-anticipacion'],
+  ahorro:['ahorrando', 'b-ahorro'], apagado:['apagado', 'b-apagado'],
+  manual:['a mano', 'b-manual'], 'pausa: ventana abierta':['con la ventana abierta', 'b-pausa']
+};
+let E = null, SEL = 'sala', construido = false;
+const fmt = v => v.toFixed(1).replace('.', ',');
+
+async function api(r, d){ const x = await fetch(r, d!==undefined ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}:undefined); return x.json(); }
+function el(tag, at, parent, txt){ const e=document.createElementNS(NS,tag); for(const k in at) e.setAttribute(k,at[k]); if(txt!==undefined) e.textContent=txt; (parent||$('svg')).appendChild(e); return e; }
+function colorT(t){ const f=Math.max(0,Math.min(1,(t-14)/16)); return `hsl(${220-200*f} 70% ${58+8*(1-Math.abs(f-.5)*2)}%)`; }
+function frase(k, H){
+  if (H.P > 20) return 'Subiendo la temperatura sin prisa.';
+  if (H.P < -20) return 'Bajando el calor poco a poco.';
+  if (H.co2 > 1100) return 'El aire está cargado; vendría bien abrir.';
+  if (H.ventana) return 'Con la ventana abierta entra aire de afuera.';
+  if (H.gente.length === 1) return `${H.gente[0]} está aquí.`;
+  if (H.gente.length > 1) return `${H.gente.join(' y ')} están aquí.`;
+  return 'En silencio, sin cambios.';
+}
+function calienta(H){ return H.P>20 ? `calentando · ${Math.round(H.P)} W` : H.P<-20 ? `enfriando · ${Math.round(-H.P)} W` : 'en reposo'; }
+
+function construir(){
+  const svg=$('svg'); svg.innerHTML='';
+  for(const k in LAYOUT){
+    const L=LAYOUT[k], g=el('g',{id:'g-'+k,class:'room'});
+    el('rect',{x:L.x,y:L.y,width:L.w,height:L.h,id:'r-'+k,class:'rect'},g);
+    el('text',{x:L.x+12,y:L.y+22,class:'rn',id:'n-'+k},g);
+    el('text',{x:L.x+L.w/2,y:L.y+L.h/2+10,class:'rt','text-anchor':'middle',id:'t-'+k},g);
+    el('text',{x:L.x+L.w/2,y:L.y+L.h/2+32,class:'rs','text-anchor':'middle',id:'s-'+k},g);
+    el('text',{x:L.x+12,y:L.y+L.h-12,class:'rs',id:'c-'+k},g);
+    el('g',{id:'p-'+k},g);
+    g.addEventListener('click',()=>{SEL=k;pintar();});
+  }
+  el('rect',{x:30,y:30,width:500,height:410,class:'muro',fill:'none'});
+  for(const k in VENT){ const [x,y,o]=VENT[k]; const w=el('rect',{id:'v-'+k,x:o=='h'?x:x-5,y:o=='h'?y-5:y,width:o=='h'?60:10,height:o=='h'?10:60,class:'ventana',rx:3}); w.addEventListener('click',ev=>{ev.stopPropagation(); api('/api/ventana',{room:k,abierta:!E.hab[k].ventana}).then(s=>{E=s;pintar();});}); }
+  for(const id in PUERTAS){ const [x,y,o]=PUERTAS[id]; const d=el('rect',{id:'d-'+id,x:o=='h'?x-22:x-5,y:o=='h'?y-5:y-22,width:o=='h'?44:10,height:o=='h'?10:44,class:'puerta',rx:3}); d.addEventListener('click',ev=>{ev.stopPropagation(); api('/api/puerta',{id,abierta:!E.puertas[id]}).then(s=>{E=s;pintar();});}); }
+  const b=$('barras'); b.innerHTML=''; for(let h=0;h<24;h++) b.insertAdjacentHTML('beforeend',`<div class="b"><i></i><u></u><span>${h}</span></div>`);
+  construido=true;
+}
+
+let pintar = function(){
+  if(!E) return; if(!construido) construir();
+  $('dia').textContent=E.dia; $('hora').textContent=E.hora; $('tExt').textContent=fmt(E.t_ext); $('irr').textContent=E.irr;
+  const dia = E.h>=6 && E.h<18;
+  $('astro').textContent = dia ? (E.nubes>.6?'☁':'☀') : '☾';
+  $('cielo').className='cielo '+(dia?'dia':'noche');
+  for(const k in E.hab){
+    const H=E.hab[k], L=LAYOUT[k];
+    $('r-'+k).setAttribute('fill',colorT(H.T)); $('r-'+k).classList.toggle('sel',k===SEL);
+    $('n-'+k).textContent=H.nombre; $('t-'+k).textContent=fmt(H.T)+'°'; $('s-'+k).textContent='a punto '+fmt(H.sp)+'° · '+(BANDAS[H.banda]||[H.banda])[0];
+    $('c-'+k).textContent='CO₂ '+H.co2;
+    $('v-'+k).classList.toggle('abierta',H.ventana);
+    const pg=$('p-'+k); pg.innerHTML=''; H.gente.forEach((n,i)=>{ el('circle',{cx:L.x+30+i*34,cy:L.y+L.h-52,r:13,fill:COL[n],stroke:'#fff','stroke-width':2},pg); el('text',{x:L.x+30+i*34,y:L.y+L.h-47,'text-anchor':'middle',class:'pi'},pg,n[0]); });
+  }
+  for(const id in E.puertas) $('d-'+id).classList.toggle('abierta',E.puertas[id]);
+  const opts=['sala','cocina','dormitorio','bano','fuera'], nom={sala:'Sala',cocina:'Cocina',dormitorio:'Dormitorio',bano:'Baño',fuera:'Fuera de casa'};
+  const pc=$('personas'); if(!pc.children.length) pc.innerHTML=Object.keys(E.personas).map(n=>`<label><i style="background:${COL[n]}"></i>${n}<select data-n="${n}">${opts.map(o=>`<option value="${o}">${nom[o]}</option>`).join('')}</select></label>`).join('');
+  pc.querySelectorAll('select').forEach(s=>{ if(document.activeElement!==s) s.value=E.personas[s.dataset.n]; });
+  const H=E.hab[SEL]; $('hNombre').textContent=H.nombre; $('hFrase').textContent=frase(SEL,H); $('hT').textContent=fmt(H.T); $('hSp').textContent=fmt(H.sp); $('hCo2').textContent=H.co2;
+  const ban=BANDAS[H.banda]||[H.banda,'']; $('hBanda').textContent=ban[0]; $('hBanda').className='chip '+ban[1];
+  $('hHvac').textContent=calienta(H); $('hHvac').className='chip '+(H.P>20?'cal':H.P<-20?'fri':'rep');
+  $('bVent').classList.toggle('on',H.ventana); $('bVent').textContent=H.ventana?'Ventana abierta':'Ventana cerrada';
+  const ap=$('bAp'); const id=SEL==='cocina'?'estufa':SEL==='sala'?'tv':null; ap.hidden=!id;
+  if(id){ ap.dataset.id=id; ap.classList.toggle('on',E.aparatos[id].on); ap.textContent=(id==='estufa'?'Cocina ':'TV ')+(E.aparatos[id].on?'encendida':'apagada'); }
+  document.querySelectorAll('#modos button').forEach(b=>b.classList.toggle('activo',b.dataset.modo===E.modo));
+  if(document.activeElement!==$('rutina')) $('rutina').checked=E.rutina; if(document.activeElement!==$('virtual')) $('virtual').checked=E.virtual;
+  $('kwh').textContent=E.kwh.toFixed(2); $('costo').textContent=E.costo.toFixed(2); $('pot').textContent=E.p_total; $('entr').textContent=E.entrenado;
+  $('aNombre').textContent=H.nombre;
+  [...$('barras').children].forEach((b,h)=>{ b.children[0].style.height=((H.pref[h]-16)/12*100)+'%'; b.children[0].style.opacity=.25+.75*H.conf[h]; b.children[1].style.bottom=(H.pres[h]*100)+'%'; b.title=`A las ${h}:00 prefiere ${fmt(H.pref[h])} °C · presencia ${Math.round(H.pres[h]*100)} %`; });
+  $('log').innerHTML=E.log.map(l=>`<li>${l}</li>`).join('');
+  grafica(H.hist);
+}
+
+function grafica(d){
+  const c=$('grafica'), g=c.getContext('2d'), W=c.width, Hh=c.height; g.clearRect(0,0,W,Hh); if(d.length<2) return;
+  const css=getComputedStyle(document.body), all=d.flatMap(p=>p); const mn=Math.floor(Math.min(...all))-1, mx=Math.ceil(Math.max(...all))+1;
+  const X=i=>38+i/(d.length-1)*(W-50), Y=v=>Hh-18-(v-mn)/(mx-mn)*(Hh-30);
+  g.font='11px sans-serif'; g.strokeStyle=css.getPropertyValue('--linea'); g.fillStyle=css.getPropertyValue('--muted');
+  const paso=(mx-mn)>16?4:2; for(let v=mn;v<=mx;v+=paso){g.beginPath();g.moveTo(38,Y(v));g.lineTo(W-10,Y(v));g.stroke();g.fillText(v+'°',6,Y(v)+4);}
+  [[0,'--c1',3,[]],[1,'--c2',2,[6,4]],[2,'--c3',2,[]]].forEach(([k,col,w,dash])=>{ g.beginPath(); g.lineWidth=w; g.setLineDash(dash); g.strokeStyle=css.getPropertyValue(col); d.forEach((p,i)=>i?g.lineTo(X(i),Y(p[k])):g.moveTo(X(i),Y(p[k]))); g.stroke(); }); g.setLineDash([]);
+}
+
+async function tick(){ try{ E=await api('/api/estado'); pintar(); }catch(e){} }
+const act = async (r,d)=>{ E=await api(r,d); pintar(); };
+$('mas').onclick=()=>act('/api/ajuste',{room:SEL,temp:E.hab[SEL].sp+.5});
+$('menos').onclick=()=>act('/api/ajuste',{room:SEL,temp:E.hab[SEL].sp-.5});
+$('bVent').onclick=()=>act('/api/ventana',{room:SEL,abierta:!E.hab[SEL].ventana});
+$('bAp').onclick=()=>{const id=$('bAp').dataset.id; act('/api/aparato',{id,on:!E.aparatos[id].on});};
+document.querySelectorAll('#modos button').forEach(b=>b.onclick=()=>act('/api/modo',{modo:b.dataset.modo}));
+$('rutina').onchange=e=>act('/api/rutina',{on:e.target.checked}); $('virtual').onchange=e=>act('/api/virtual',{on:e.target.checked});
+$('personas').addEventListener('change',e=>{ if(e.target.tagName==='SELECT') act('/api/persona',{nombre:e.target.dataset.n,room:e.target.value}); });
+$('vel').oninput=e=>{ $('velOut').textContent=e.target.value+' min/s'; api('/api/velocidad',{v:+e.target.value}); };
+$('off').oninput=e=>{ $('offOut').textContent=+e.target.value===0?'normal':(e.target.value>0?'+':'')+e.target.value+' °C'; api('/api/clima',{off:+e.target.value}); };
+$('nub').oninput=e=>{ $('nubOut').textContent=e.target.value+' %'; api('/api/clima',{nubes:e.target.value/100}); };
+window.CASA = { estado:()=>E, sel:()=>SEL, setSel:k=>{SEL=k;pintar();}, act };
+const _p = pintar; pintar = function(){ _p(); window.dispatchEvent(new Event('casa-estado')); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>mostrarTab(b.dataset.tab));
+function mostrarTab(t){
+  $('tab-panel').hidden = t!=='panel'; $('tab-3d').hidden = t!=='3d';
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('activa',x.dataset.tab===t));
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+  window.dispatchEvent(new CustomEvent('casa-tab',{detail:t}));
+}
+tick(); setInterval(tick,600);
+mostrarTab(location.hash==='#3d'?'3d':'panel');
+</script>
+<script type="module" src="/static/casa3d.js"></script>
+</body>
+</html>
